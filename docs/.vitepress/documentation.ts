@@ -162,7 +162,7 @@ export const documentationSections = [
         "/pe-load-config",
       ),
       guideAtRoute(
-        "PE x64 exception-directory function ranges",
+        "PE exception-directory function ranges",
         "/pe-unwind-ranges",
         "guides/native/",
       ),
@@ -688,6 +688,7 @@ export const documentationSections = [
         "providers/",
       ),
       guideAtRoute("IDA provider", "/ida-provider", "providers/"),
+      guideAtRoute("Binary Ninja provider", "/binary-ninja", "providers/"),
       guideAtRoute(
         "JEB instrumentation and analysis",
         "/jeb-analysis",
