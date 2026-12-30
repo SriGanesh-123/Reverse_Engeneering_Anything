@@ -19,13 +19,12 @@ export const expectRetainedDescriptor = (
   operation: string,
   additionalResources: readonly string[] = [],
 ): void => {
-  expect(result).toMatchObject({
-    ok: false,
-    error: {
-      cleanupIncomplete: true,
-      cleanupResources: [cleanup.path, ...additionalResources],
-      operation,
-    },
+  if (result.ok) throw new Error("Expected retained descriptor");
+  expect(projectAnalysisError(result.error).code).toBe("cleanup_incomplete");
+  expect(result.error).toMatchObject({
+    cleanupIncomplete: true,
+    cleanupResources: [cleanup.path, ...additionalResources],
+    operation,
   });
   expect(cleanup.handles).toHaveLength(1);
   expect(cleanup.handles[0]?.fd).toBeGreaterThanOrEqual(0);
@@ -165,9 +164,11 @@ export const expectDescriptorRetryCancellation = async <
     expectRetainedDescriptor(first, cleanup, operation);
     if (first.ok) throw new Error("Expected retained descriptor");
     cleanup.denied = false;
-    await expectWaitingDescriptorCancellation(cleanup, (signal) =>
-      provider.inspect(input, { signal }),
+    const cancellation = await expectWaitingDescriptorCancellation(
+      cleanup,
+      (signal) => provider.inspect(input, { signal }),
     );
+    expect(cancellation).toMatchObject({ operation });
     const recovered = await provider.inspect(input);
     if (!recovered.ok) throw recovered.error;
     expect(handles.map((handle) => handle.fd)).toEqual([-1, -1]);
